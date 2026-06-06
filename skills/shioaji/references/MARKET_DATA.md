@@ -432,18 +432,20 @@ sj.ScannerType.AmountRank         # 成交金額排行
 
 ### Python
 
-```python
-# Top 10 gainers 漲幅前 10 名
-scanners = api.scanners(
-    scanner_type=sj.ScannerType.ChangePercentRank,
-    ascending=False,
-    count=10,
-)
+> ⚠️ **`ascending` is counter-intuitive (verified against a live session vs the prior trading-day close, across ChangePercentRank/VolumeRank/AmountRank)**: the **top of the board is `ascending=True`**, the bottom is `ascending=False`. So `ascending=True` → biggest gainers / highest volume / highest amount (TSMC #1); `ascending=False` → biggest losers / lowest volume (1 share) / lowest amount.
 
-# Top 10 losers 跌幅前 10 名
+```python
+# Top 10 gainers 漲幅前 10 名（榜首端 → ascending=True）
 scanners = api.scanners(
     scanner_type=sj.ScannerType.ChangePercentRank,
     ascending=True,
+    count=10,
+)
+
+# Top 10 losers 跌幅前 10 名（榜尾端 → ascending=False）
+scanners = api.scanners(
+    scanner_type=sj.ScannerType.ChangePercentRank,
+    ascending=False,
     count=10,
 )
 ```
@@ -452,12 +454,13 @@ scanners = api.scanners(
 
 ```bash
 # POST /api/v1/data/scanner
+# NOTE: ascending=true → top of board (gainers/highest); ascending=false → bottom (losers/lowest).
 curl -X POST http://localhost:8080/api/v1/data/scanner \
   -H "Content-Type: application/json" \
   -d '{
     "scanner_type": "ChangePercentRank",
     "date": "2023-01-16",
-    "ascending": false,
+    "ascending": true,
     "count": 10
   }'
 ```
