@@ -473,6 +473,27 @@ curl -X POST http://localhost:8080/api/v1/portfolio/settlements \
 
 ---
 
+## Settlement-adjusted usable cash 扣待交割可用現金
+
+`account_balance().acc_balance` is the raw cash ledger — it is **not** the real buying power after recent stock trades. A stock buy is cash-settled on T+2, so `acc_balance` can still show the pre-trade cash while the T+2 payable is already visible in settlements. For production buy-power, exposure sizing, or user-facing "available cash", pair `account_balance()` with settlement data.
+`account_balance().acc_balance` 是原始現金帳，**不等於**近期股票交易後的真實買力。股票買進採 T+2 交割，`acc_balance` 可能仍顯示交易前現金，但 T+2 應付已在 settlements 出現。實盤買力、曝險 sizing、或對使用者回報「可用現金」時，必須同查交割。
+
+```python
+balance = api.account_balance()
+st = api.list_settlements()  # legacy summary: t_money, t1_money, t2_money
+usable_cash = float(balance.acc_balance) + float(st.t_money) + float(st.t1_money) + float(st.t2_money)
+
+# Illustrative odd-lot example: acc_balance=1000, t_money=0, t1_money=0, t2_money=-106
+#   -> usable_cash = 894   (the T+2 payable for the buy is already reflected)
+```
+
+`settlements()` (new list shape: `date`, `amount`, `T`) can be summed the same way.
+`settlements()`（新版列表：`date`, `amount`, `T`）也可同樣加總。
+
+> In simulation, balance/settlements return zero/default values — never treat them as real buying power.
+
+---
+
 ## Trading Limits 交易額度
 
 Query available trading limits for stock account.

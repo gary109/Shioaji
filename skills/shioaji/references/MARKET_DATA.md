@@ -23,6 +23,9 @@ Use this table before writing parsers or deciding why a market-data response is 
 | Regulatory punish | `PunishResp`; Python may expose `date` / `datetime` values | `PunishResp` JSON | CLI output, if available, may be formatted | Use for disposition stocks; do not assume Python date objects in HTTP JSON. |
 | Regulatory notice | `NoticeResp`; Python may expose `date` / `datetime` values | `NoticeResp` JSON | CLI output, if available, may be formatted | Use for attention stocks; do not assume Python date objects in HTTP JSON. |
 
+> ⚠️ **Silent-empty trap — check `usage()` before trusting an empty market-data result.** Once the daily traffic quota is exhausted, `snapshots` / `ticks` / `kbars` / `scanners` return an **empty array with no error** — indistinguishable from "no data" unless you check the quota. `api.usage()` returns `bytes` (used), `limit_bytes`, `remaining_bytes`, `connections`; the quota **resets at 08:00**. Gate batch pulls on `remaining_bytes / limit_bytes` and fail loud when it is low, so "quota exhausted" is never misread as "the market is quiet". (Connection cap: 5 concurrent per person, shared across simulation + production.)
+> ⚠️ **靜默回空陷阱 — 拿到空結果先查 `usage()`。** 日流量配額耗盡後，`snapshots`/`ticks`/`kbars`/`scanners` 會**回空陣列且不報錯**，與「真的沒資料」無法區分。`api.usage()` 回 `bytes`(已用) / `limit_bytes` / `remaining_bytes` / `connections`；配額 **08:00 重置**。批次抓取前用 `remaining_bytes / limit_bytes` 把關、過低就 fail-loud。（連線上限 5 組/人，sim 與 production 共用。）
+
 ## Snapshots 即時快照
 
 Get current snapshot for multiple contracts (max 500 per request).
